@@ -1,0 +1,11 @@
+{
+  "id": "550e8400-e29b-41d4-a716-446655440005",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "body": "Download 75% complete.",
+  "attributes": {
+    "message.correlation_id": "download-123",
+    "progress.current": 75,
+    "progress.total": 100
+  }
+}

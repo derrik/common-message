@@ -1,0 +1,11 @@
+{
+  "id": "550e8400-e29b-41d4-a716-446655440001",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "body": "Build completed.",
+  "attributes": {
+    "message.title": "Build complete",
+    "message.urgency": "normal",
+    "message.url": "https://example.com/builds/42"
+  }
+}

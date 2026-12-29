@@ -1,0 +1,16 @@
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "attributes": {
+    "future.unknown": {
+      "list": [
+        null,
+        true,
+        42,
+        "x",
+        {}
+      ]
+    }
+  }
+}

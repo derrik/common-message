@@ -1,0 +1,9 @@
+{
+  "id": "550e8400-e29b-41d4-a716-446655440002",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "attributes": {
+    "message.reply_to": "550e8400-e29b-41d4-a716-446655440099",
+    "message.reaction": "👍"
+  }
+}

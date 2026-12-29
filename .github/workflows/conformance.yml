@@ -33,3 +33,5 @@ jobs:
           npm test
       - name: Cross-language interoperability
         run: python sdk/tests/check_cross_language.py
+      - name: Test connector contracts and JSONL demonstration
+        run: PYTHONPATH=sdk/python/src:connectors/python/src python -m unittest discover -s connectors/python/tests

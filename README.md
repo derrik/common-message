@@ -42,6 +42,7 @@ CommonMessage is inspired by [OpenTelemetry](https://opentelemetry.io/docs/specs
 - [Experimental semantic conventions](conventions/README.md)
 - [Examples](examples/)
 - [Conformance fixtures](tests/conformance/README.md)
+- [Reference SDKs](sdk/README.md) (Python and JavaScript/TypeScript; zero runtime dependencies)
 
 ## Proposed roadmap
 
@@ -49,12 +50,12 @@ CommonMessage is inspired by [OpenTelemetry](https://opentelemetry.io/docs/specs
 | --- | --- |
 | M0 | Core specification, schema, examples and conformance fixtures |
 | M1 | Initial interoperable semantic conventions |
-| M2 | Reference SDK |
+| M2 | Reference SDKs (Python and TypeScript) |
 | M3 | Reference collector / stream |
 | M4 | Adapters (IRC, OTEL, web notifications and others) |
 | M5 | Real-world adoption and interoperability tests |
 
-M0 defines the core. M1 publishes an independent experimental convention registry; no runtime implementation or adapter is required. Feedback on both is welcome.
+M0 defines the core. M1 publishes an independent experimental convention registry. M2 provides optional transport-independent reference SDKs. Feedback on the specifications and SDKs is welcome.
 
 ## License
 

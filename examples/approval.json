@@ -1,0 +1,14 @@
+{
+  "id": "550e8400-e29b-41d4-a716-446655440004",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "body": "May I proceed with deployment?",
+  "attributes": {
+    "message.type": "approval.request",
+    "approval.options": [
+      "approve",
+      "reject"
+    ],
+    "message.correlation_id": "deploy-123"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommonMessage v0.1",
+  "description": "Draft core message record; semantic conventions are independent.",
+  "type": "object",
+  "required": [
+    "id",
+    "ts",
+    "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque globally unique message identifier. UUIDv4 recommended."
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "Unix epoch milliseconds; signed JSON safe integer."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Opaque origin identifier; not proof of identity."
+    },
+    "body": {
+      "type": "string",
+      "description": "Plain Unicode text by default."
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Extensible map of JSON values."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "minLength": 1
+        }
+      }
+    },
+    {
+      "required": [
+        "attributes"
+      ],
+      "properties": {
+        "attributes": {
+          "minProperties": 1
+        }
+      }
+    }
+  ]
+}

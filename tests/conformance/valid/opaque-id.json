@@ -1,0 +1,6 @@
+{
+  "id": "urn:example:message:1",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "body": "Hello"
+}

@@ -1,0 +1,61 @@
+# CommonMessage
+
+**An open specification for communication.**
+
+CommonMessage is a minimal, transport-independent format for representing messages. It does not prescribe their audience, delivery, interpretation, or presentation.
+
+A single record can represent a chat message, system notification, agent communication, reaction, or structured update. Consumers decide how to interpret and present it.
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440001",
+  "ts": 1798520400000,
+  "source": "example/build-service",
+  "body": "Build completed.",
+  "attributes": {
+    "message.title": "Build complete",
+    "message.urgency": "normal",
+    "message.url": "https://example.com/builds/42"
+  }
+}
+```
+
+Only `id`, `ts` (Unix epoch milliseconds), and `source` are required. A message has a non-empty `body`, a non-empty `attributes` map, or both.
+
+## Design principles
+
+- **Minimal:** Five fields; three required. New capabilities belong in attribute conventions.
+- **Transport-independent:** No broker, wire protocol, delivery mechanism, or storage engine is mandated.
+- **Recipient-agnostic:** No users, roles, channels, or audiences in the core. Authorization and routing belong to the infrastructure.
+- **Immutable:** A published message is a record, not a mutable resource.
+- **Extensible:** Forwarders preserve unknown attributes; consumers can ignore attributes they do not understand.
+- **Implementation-independent:** The specification is the contract, not any SDK or collector.
+
+CommonMessage is inspired by [OpenTelemetry](https://opentelemetry.io/docs/specs/otel/logs/data-model/), [CloudEvents](https://cloudevents.io/), [IRCv3 message tags](https://ircv3.net/specs/extensions/message-tags), and the separation of content and delivery in [CPIM (RFC 3862)](https://www.rfc-editor.org/rfc/rfc3862.html). It is not a replacement for these standards or a new messaging transport.
+
+## Status
+
+**v0.1 — initial draft, not a stable release.**
+
+- [Core specification](SPECIFICATION.md)
+- [JSON Schema (Draft 2020-12)](schemas/v0.1/message.schema.json)
+- [Illustrative attribute conventions](conventions/README.md)
+- [Examples](examples/)
+- [Conformance fixtures](tests/conformance/README.md)
+
+## Proposed roadmap
+
+| Milestone | Scope |
+| --- | --- |
+| M0 | Core specification, schema, examples and conformance fixtures |
+| M1 | Initial interoperable semantic conventions |
+| M2 | Reference SDK |
+| M3 | Reference collector / stream |
+| M4 | Adapters (IRC, OTEL, web notifications and others) |
+| M5 | Real-world adoption and interoperability tests |
+
+Implementations and adapters are explicitly outside M0. Feedback on the core model is welcome.
+
+## License
+
+[Apache License 2.0](LICENSE).

@@ -1,0 +1,12 @@
+{
+  "key": "message.reply_to",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "The opaque CommonMessage ID of one message to which this message responds.",
+  "schema": {
+    "type": "string",
+    "minLength": 1
+  },
+  "example": "550e8400-e29b-41d4-a716-446655440099",
+  "considerations": "The referenced message may be unavailable or outside the current stream. Does not define threads, ordering, delivery, or access. A native platform ID must be resolved or mapped before using this convention."
+}

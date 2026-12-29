@@ -1,0 +1,12 @@
+{
+  "key": "message.type",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "An opaque, producer-defined classification of the communication.",
+  "schema": {
+    "type": "string",
+    "minLength": 1
+  },
+  "example": "build.completed",
+  "considerations": "Use a stable, preferably namespaced identifier within the producer's domain. No global type registry or event taxonomy is implied; this value alone never authorizes an action."
+}

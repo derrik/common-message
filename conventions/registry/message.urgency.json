@@ -1,0 +1,17 @@
+{
+  "key": "message.urgency",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "Advisory time sensitivity of the communication.",
+  "schema": {
+    "type": "string",
+    "enum": [
+      "low",
+      "normal",
+      "high",
+      "critical"
+    ]
+  },
+  "example": "normal",
+  "considerations": "low: deferred attention is acceptable; normal: ordinary time sensitivity; high: prompt attention is desirable; critical: immediate attention is desirable. This is not severity, authorization, or a requirement to interrupt anyone. Absence means unspecified."
+}

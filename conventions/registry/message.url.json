@@ -1,0 +1,13 @@
+{
+  "key": "message.url",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "An absolute URI identifying a primary resource related to the message.",
+  "schema": {
+    "type": "string",
+    "format": "uri",
+    "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
+  },
+  "example": "https://example.com/builds/42",
+  "considerations": "No fetch, navigation, or protocol is required. Consumers choose safe schemes and enforce authorization before opening the resource."
+}

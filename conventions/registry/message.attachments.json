@@ -1,0 +1,40 @@
+{
+  "key": "message.attachments",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "One or more references to related content resources.",
+  "schema": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+      "type": "object",
+      "required": [
+        "uri"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_type": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]+/[A-Za-z0-9!#$%&'*+.^_`|~-]+$"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "example": [
+    {
+      "name": "results.json",
+      "content_type": "application/json",
+      "uri": "https://example.com/results.json"
+    }
+  ],
+  "considerations": "Each descriptor has an absolute uri; name and content_type (MIME type/subtype without parameters) are optional hints. Unknown descriptor members are allowed and preserved. The array order is preserved but does not imply priority. No inline bytes, transfer, retrieval, rendering, or access guarantees are defined. Treat names, MIME claims and references as untrusted."
+}

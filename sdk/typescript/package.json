@@ -1,0 +1,28 @@
+{
+  "name": "common-message",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference SDK for the CommonMessage v0.1 draft",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && tsc --noEmit --strict --exactOptionalPropertyTypes --target ES2022 --module NodeNext tests/types.ts && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

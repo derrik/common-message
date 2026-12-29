@@ -1,0 +1,12 @@
+{
+  "key": "message.correlation_id",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "An opaque identifier associating related messages with a common context.",
+  "schema": {
+    "type": "string",
+    "minLength": 1
+  },
+  "example": "build-42",
+  "considerations": "Not a message ID, thread ID, or trace ID by definition. Producers must coordinate the value and scope if they want cross-source correlation. Consumers must not infer causality or authorization from a match."
+}

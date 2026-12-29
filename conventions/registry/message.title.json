@@ -1,0 +1,12 @@
+{
+  "key": "message.title",
+  "status": "experimental",
+  "since": "0.1",
+  "description": "A short human-readable summary of the communication.",
+  "schema": {
+    "type": "string",
+    "minLength": 1
+  },
+  "example": "Build completed",
+  "considerations": "Does not replace or require the body. No length limit or rendering rule is prescribed."
+}

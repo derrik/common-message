@@ -39,7 +39,7 @@ CommonMessage is inspired by [OpenTelemetry](https://opentelemetry.io/docs/specs
 
 - [Core specification](SPECIFICATION.md)
 - [JSON Schema (Draft 2020-12)](schemas/v0.1/message.schema.json)
-- [Illustrative attribute conventions](conventions/README.md)
+- [Experimental semantic conventions](conventions/README.md)
 - [Examples](examples/)
 - [Conformance fixtures](tests/conformance/README.md)
 
@@ -54,7 +54,7 @@ CommonMessage is inspired by [OpenTelemetry](https://opentelemetry.io/docs/specs
 | M4 | Adapters (IRC, OTEL, web notifications and others) |
 | M5 | Real-world adoption and interoperability tests |
 
-Implementations and adapters are explicitly outside M0. Feedback on the core model is welcome.
+M0 defines the core. M1 publishes an independent experimental convention registry; no runtime implementation or adapter is required. Feedback on both is welcome.
 
 ## License
 

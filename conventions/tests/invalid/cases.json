@@ -1,0 +1,278 @@
+[
+  {
+    "name": "empty-title",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.title": ""
+      }
+    },
+    "invalid_keys": [
+      "message.title"
+    ]
+  },
+  {
+    "name": "null-title",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.title": null
+      }
+    },
+    "invalid_keys": [
+      "message.title"
+    ]
+  },
+  {
+    "name": "unknown-urgency",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.urgency": "banana"
+      }
+    },
+    "invalid_keys": [
+      "message.urgency"
+    ]
+  },
+  {
+    "name": "urgency-number",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.urgency": 3
+      }
+    },
+    "invalid_keys": [
+      "message.urgency"
+    ]
+  },
+  {
+    "name": "empty-type",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.type": ""
+      }
+    },
+    "invalid_keys": [
+      "message.type"
+    ]
+  },
+  {
+    "name": "relative-url",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.url": "/relative"
+      }
+    },
+    "invalid_keys": [
+      "message.url"
+    ]
+  },
+  {
+    "name": "malformed-url",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.url": "https://example.com/a b"
+      }
+    },
+    "invalid_keys": [
+      "message.url"
+    ]
+  },
+  {
+    "name": "empty-reply",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.reply_to": ""
+      }
+    },
+    "invalid_keys": [
+      "message.reply_to"
+    ]
+  },
+  {
+    "name": "numeric-reply",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.reply_to": 42
+      }
+    },
+    "invalid_keys": [
+      "message.reply_to"
+    ]
+  },
+  {
+    "name": "empty-correlation",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.correlation_id": ""
+      }
+    },
+    "invalid_keys": [
+      "message.correlation_id"
+    ]
+  },
+  {
+    "name": "empty-attachments",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.attachments": []
+      }
+    },
+    "invalid_keys": [
+      "message.attachments"
+    ]
+  },
+  {
+    "name": "attachment-missing-uri",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.attachments": [
+          {
+            "name": "x"
+          }
+        ]
+      }
+    },
+    "invalid_keys": [
+      "message.attachments"
+    ]
+  },
+  {
+    "name": "attachment-relative-uri",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.attachments": [
+          {
+            "uri": "x"
+          }
+        ]
+      }
+    },
+    "invalid_keys": [
+      "message.attachments"
+    ]
+  },
+  {
+    "name": "attachment-invalid-mime",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.attachments": [
+          {
+            "uri": "https://example.com/x",
+            "content_type": "not a MIME type"
+          }
+        ]
+      }
+    },
+    "invalid_keys": [
+      "message.attachments"
+    ]
+  },
+  {
+    "name": "attachment-empty-name",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.attachments": [
+          {
+            "uri": "https://example.com/x",
+            "name": ""
+          }
+        ]
+      }
+    },
+    "invalid_keys": [
+      "message.attachments"
+    ]
+  },
+  {
+    "name": "attachment-not-array",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.attachments": {}
+      }
+    },
+    "invalid_keys": [
+      "message.attachments"
+    ]
+  },
+  {
+    "name": "multiple-violations",
+    "message": {
+      "id": "msg-test",
+      "ts": 1798520400000,
+      "source": "example/test",
+      "body": "Test",
+      "attributes": {
+        "message.title": null,
+        "message.urgency": "banana",
+        "vendor.example": 42
+      }
+    },
+    "invalid_keys": [
+      "message.title",
+      "message.urgency"
+    ]
+  }
+]

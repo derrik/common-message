@@ -6,12 +6,14 @@ import time
 import uuid
 
 import irc.client
-from common_message import serialize
+from common_message import serialize, Limits
+from common_message_connectors.errors import (ConfigurationError, ConnectorStateError,
+    UnsupportedMessageError, DeliveryUncertainError, TransientError)
 from common_message_connectors import SinkCapabilities
 
 
-def _text(message):
-    serialize(message)  # Validate before contacting a server.
+def _text(message, limits):
+    serialize(message, limits=limits)  # Validate before contacting a server.
     title = message.get("attributes", {}).get("message.title")
     body = message.get("body", "")
     parts = [f"[{message['source']}]"]
@@ -27,15 +29,16 @@ class IrcSink:
     capabilities = SinkCapabilities(lossless=False, durable_write=False)
 
     def __init__(self, host, *, port, channel, nick, tls=True, timeout=10.0,
-                 password=None, context=None):
+                 password=None, context=None, limits=Limits()):
+        self.limits = limits
         if not re.fullmatch(r"#[^\s,:\x00-\x1f\x7f]+", channel):
-            raise ValueError("A single configured IRC channel is required")
+            raise ConfigurationError("A single configured IRC channel is required")
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,23}", nick):
-            raise ValueError("Invalid configured nickname")
+            raise ConfigurationError("Invalid configured nickname")
         if not host or not 0 < port < 65536 or timeout <= 0:
-            raise ValueError("Invalid IRC endpoint")
+            raise ConfigurationError("Invalid IRC endpoint")
         if password and (not tls or any(c in password for c in "\r\n\x00")):
-            raise ValueError("IRC passwords require TLS and cannot contain line breaks")
+            raise ConfigurationError("IRC passwords require TLS and cannot contain line breaks")
         self.host, self.port, self.channel, self.nick = host, port, channel, nick
         self.timeout, self.password = timeout, password
         self.context = (context or ssl.create_default_context()) if tls else None
@@ -53,11 +56,15 @@ class IrcSink:
 
     def write(self, message):
         if self.closed:
-            raise ValueError("Connector is closed")
-        text = _text(message)
+            raise ConnectorStateError("Connector is closed")
+        text = _text(message, self.limits)
         # Conservative byte budget for one IRC line; never silently split/truncate.
-        if len(f"PRIVMSG {self.channel} :{text}\r\n".encode("utf-8")) > 512:
-            raise ValueError("IRC projection exceeds the 512-byte line limit")
+        try:
+            size = len(f"PRIVMSG {self.channel} :{text}\r\n".encode("utf-8"))
+        except UnicodeError as exc:
+            raise UnsupportedMessageError("IRC cannot encode this message") from exc
+        if size > 512:
+            raise UnsupportedMessageError("IRC projection exceeds the 512-byte line limit")
         reactor = irc.client.Reactor()
         conn = reactor.server()
         state = {"welcome": False, "joined": False, "pong": False, "error": False}
@@ -92,25 +99,33 @@ class IrcSink:
             if state["error"]:
                 raise OSError("IRC session rejected")
 
+        attempted_send = False
         try:
             conn.connect(self.host, self.port, self.nick, password=self.password,
                          connect_factory=self._connect)
             wait("welcome")
             conn.join(self.channel)
             wait("joined")
+            attempted_send = True
             conn.privmsg(self.channel, text)
             conn.ping(token)
             wait("pong")  # A server round trip, not a delivery receipt.
+        except Exception as exc:
+            error = DeliveryUncertainError if attempted_send else TransientError
+            raise error("IRC send failed" if attempted_send else "IRC session setup failed") from exc
         finally:
             if conn.is_connected():
-                conn.disconnect("CommonMessage notification")
+                try:
+                    conn.disconnect("CommonMessage notification")
+                except Exception:
+                    pass  # Cleanup does not change the observed send outcome.
 
     def close(self):
         self.closed = True
 
     def __enter__(self):
         if self.closed:
-            raise ValueError("Connector is closed")
+            raise ConnectorStateError("Connector is closed")
         return self
 
     def __exit__(self, *_):

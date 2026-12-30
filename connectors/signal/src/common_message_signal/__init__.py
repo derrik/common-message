@@ -4,26 +4,29 @@ import ipaddress
 import json
 import uuid
 
-from common_message import serialize
+from common_message import serialize, Limits
+from common_message_connectors.errors import (ConfigurationError, ConnectorStateError,
+    UnsupportedMessageError, DeliveryUncertainError, TransientError)
 from common_message_connectors import SinkCapabilities
 
 
 class SignalSink:
     capabilities = SinkCapabilities(lossless=False, durable_write=False)
 
-    def __init__(self, *, host, port, account, recipient, timeout=30.0):
+    def __init__(self, *, host, port, account, recipient, timeout=30.0, limits=Limits()):
+        self.limits = limits
         # signal-cli's HTTP daemon is not a public authenticated API.
         if not ipaddress.ip_address(host).is_loopback:
-            raise ValueError("Use a literal loopback address for signal-cli")
+            raise ConfigurationError("Use a literal loopback address for signal-cli")
         if not account or not recipient or timeout <= 0 or not 0 < port < 65536:
-            raise ValueError("Explicit account, recipient, port and timeout required")
+            raise ConfigurationError("Explicit account, recipient, port and timeout required")
         self.host, self.port, self.account, self.recipient = host, port, account, recipient
         self.timeout, self.closed = timeout, False
 
     def write(self, message):
         if self.closed:
-            raise ValueError("Connector is closed")
-        serialize(message)
+            raise ConnectorStateError("Connector is closed")
+        serialize(message, limits=self.limits)
         title = message.get("attributes", {}).get("message.title")
         body = message.get("body", "")
         text = f"[{message['source']}]\n"
@@ -54,6 +57,8 @@ class SignalSink:
             if (not isinstance(results, list) or len(results) != 1
                     or not isinstance(results[0], dict) or results[0].get("type") != "SUCCESS"):
                 raise OSError("Signal send was unsuccessful or outcome is unknown")
+        except Exception as exc:
+            raise DeliveryUncertainError("Signal RPC send failed or outcome is unknown") from exc
         finally:
             conn.close()
 
@@ -62,7 +67,7 @@ class SignalSink:
 
     def __enter__(self):
         if self.closed:
-            raise ValueError("Connector is closed")
+            raise ConnectorStateError("Connector is closed")
         return self
 
     def __exit__(self, *_):

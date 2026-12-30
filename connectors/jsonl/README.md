@@ -16,6 +16,8 @@ Open an existing file at the beginning. Read records in file order until EOF. Th
 
 Malformed records fail closed: the read raises an error with the line number, and further reads fail until the connector is closed. There is no automatic skip, repair, quarantine, or recovery. Core-valid messages with convention-invalid values are still accepted. SDK numeric representability limits also apply.
 
+Invalid deliveries raise InvalidDeliveryError with a line location and underlying category, without exposing an unbounded raw line. No settlement handle; repair or quarantine externally, then reopen. Both source and sink accept limits=Limits(...), defaulting to 1 MiB, depth 32, 10,000 nodes and 256 numeric characters. The byte limit excludes LF/CRLF framing.
+
 Capabilities: replay=true, live=false, settlement=false, lossless=true (for representable records).
 
 ## Sink
@@ -28,6 +30,6 @@ Capabilities: lossless=true (for representable records), durable_write=false.
 
 ## Boundaries
 
-Use a single writer per output file and sequential calls. Concurrent writers, file locking, rotation, partial-tail recovery, persisted offsets, live delivery, size limits, retention and multi-host filesystems are outside this demonstration. Use trusted, access-controlled local paths; the reference implementation is not a hardened public-input service. It can consume memory proportional to the line size. OS permissions and external deployment policies determine access. The demonstration CLI rejects the same input and output file (including existing hardlinks/symlinks); it assumes no concurrent path replacement.
+Use a single writer per output file and sequential calls. Concurrent writers, file locking, rotation, partial-tail recovery, persisted offsets, live delivery, rotation-independent retention and multi-host filesystems are outside this demonstration. Use trusted, access-controlled local paths; the reference implementation is not a hardened public-input service. The source uses bounded readline (configured byte budget plus CRLF and one detection byte); oversized input fails closed, leaving recovery to the host. OS permissions and external deployment policies determine access. The demonstration CLI rejects the same input and output file (including existing hardlinks/symlinks); it assumes no concurrent path replacement.
 
 The optional Python binding implements these behaviors. Other implementations may provide different JSONL profiles or transports without changing CommonMessage.

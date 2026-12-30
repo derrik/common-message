@@ -12,7 +12,8 @@ from unittest.mock import patch
 import nats
 from nats.js.api import AckPolicy, ConsumerConfig, RetentionPolicy
 
-from common_message import create
+from common_message import create, Limits, ResourceLimitError
+from common_message_connectors import InvalidDeliveryError
 from common_message_irc import IrcSink
 from common_message_nats import NatsSink, NatsSource
 from common_message_signal import SignalSink
@@ -183,3 +184,37 @@ class NatsTests(unittest.TestCase):
                 source.read()
             with self.assertRaises(ValueError):
                 source.read()
+
+    def test_explicit_recovery_continues_after_poison_and_oversize(self):
+        good = create(source="test", body="ok")
+        async def publish():
+            nc = await nats.connect(self.url)
+            try:
+                js = nc.jetstream()
+                await js.publish(self.subject, b'{"bad":true}')
+                await js.publish(self.subject, b"x"*1024)
+                await js.publish(self.subject, json.dumps(good).encode())
+            finally:
+                await nc.close()
+        asyncio.run(publish())
+        with NatsSource(self.url, stream=self.stream, consumer="irc",
+                        recover_invalid=True, limits=Limits(max_message_bytes=256)) as source:
+            with self.assertRaises(InvalidDeliveryError) as first:
+                source.read()
+            error = first.exception
+            self.assertEqual(error.reason.code, "invalid_message")
+            self.assertEqual(error.payload, b'{"bad":true}')
+            self.assertFalse(hasattr(error.settlement, "ack"))
+            with self.assertRaises(ValueError):
+                source.read()
+            error.settlement.reject()
+            with self.assertRaises(InvalidDeliveryError) as second:
+                source.read()
+            error = second.exception
+            self.assertIsInstance(error.reason, ResourceLimitError)
+            self.assertEqual(error.payload_size, 1024)
+            self.assertIsNone(error.payload)
+            error.settlement.reject()
+            delivery = source.read()
+            self.assertEqual(delivery.message, good)
+            delivery.settlement.ack()

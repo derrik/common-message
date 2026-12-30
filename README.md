@@ -55,6 +55,7 @@ CommonMessage is inspired by [OpenTelemetry](https://opentelemetry.io/docs/specs
 | M2 | Reference SDKs (Python and TypeScript) |
 | M3 | Optional connector specification and reference demonstration |
 | M4 | Independent ecosystem connectors (initial NATS JetStream, IRC, Signal) |
+| M4.1 | Defensive input handling and connector error semantics |
 | M5 | Real-world adoption and interoperability tests |
 
 M0 defines the core. M1 publishes an independent experimental convention registry. M2 provides optional transport-independent reference SDKs. M3 defines independent source and sink contracts with a minimal JSONL demonstration. No default transport, broker, collector or storage system is prescribed. Feedback is welcome.

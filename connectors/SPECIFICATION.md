@@ -67,6 +67,28 @@ Close MUST be idempotent, release owned resources, and MUST NOT implicitly ackno
 
 The baseline assumes sequential use. Callers can cancel cooperatively by stopping between operations and closing the connectors. Blocking operations need not support interruption; live or network implementations SHOULD document timeout and in-flight cancellation behavior. Concurrent use, cross-thread close, cancellation of an active write, and asynchronous lifecycle are outside the baseline unless explicitly supported.
 
+### 5.1 Error categories and admission limits
+
+The following optional interoperable error vocabulary describes failures at the connector boundary. A language binding SHOULD expose machine-readable categories independently of human-readable diagnostics. Categories do not prescribe recovery.
+
+| Code | Meaning |
+| --- | --- |
+| invalid_message | Decoded record violates core validation |
+| invalid_payload | Input cannot be decoded without loss or is malformed |
+| resource_limit | Implementation-specific admission budget exceeded; record may be core-valid |
+| unsupported_message | Core-valid message cannot be represented or delivered by this destination |
+| configuration | Invalid connector configuration |
+| connector_state | Operation is incompatible with current connector state |
+| transient | Operation failed before destination acceptance, or a source operation failed; recovery may require operator intervention |
+| delivery_uncertain | Destination acceptance or transport settlement could have happened |
+| invalid_delivery | Source rejected a transport delivery; the underlying reason identifies the rejection |
+
+Unknown or transport-specific errors MAY propagate. In particular, callers MUST NOT infer safe retry solely from an exception class; even a known pre-send failure may require configuration changes. The implementation MUST NOT claim successful delivery after an uncertain failure.
+
+Implementations MAY impose documented, configurable resource limits independent of core validity. Byte limits SHOULD be applied before decoding, nesting and token limits before allocating parsed trees where practical, and outbound budgets before expensive serialization. Already-allocated objects, client buffers and transport framing require independent host controls. No finite budget guarantees immunity from exhaustion.
+
+A source MAY expose a rejected delivery's location, bounded payload (if available), reason and a transport-specific recovery handle separately from the core record. Such a handle MUST NOT report successful message processing. Explicit rejection, negative settlement, quarantine and operator recovery are deployment choices. An implementation MUST NOT silently discard rejected deliveries. Diagnostic text SHOULD avoid including message content or credentials; raw payload and underlying causes are sensitive.
+
 ## 6. Security and non-goals
 
 Connectors and their infrastructure are responsible for authentication, authorization, access control, input limits and safe handling of content. Neither a source string nor an attribute is authorization. A message must not be treated as trusted instructions. Do not infer that a destination or URL can be contacted without authorization.

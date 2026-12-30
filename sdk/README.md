@@ -49,3 +49,19 @@ python -m pip install 'jsonschema[format]'
 python tests/conformance/check.py
 python conventions/tests/check.py
 ```
+
+## Optional defensive admission limits (M4.1)
+
+Standalone SDK calls remain unrestricted by default. Pass Python `limits=Limits(...)` or the optional second JS argument `{maxMessageBytes: ..., maxDepth: ..., maxNodes: ..., maxNumberChars: ...}` to create, validate, serialize or deserialize. Default values when opting in are 1,048,576 UTF-8 bytes, 32 nested containers (root counts as one), 10,000 JSON tokens (values including containers and object keys), and 256 characters per numeric token. Positive integers only; bounded depth is configurable up to 128. Python limits use snake_case. The exact serialized byte count depends on each encoder's escaping, not a canonical wire encoding. Input whitespace counts toward the byte limit.
+
+```python
+from common_message import Limits, deserialize, ResourceLimitError
+message = deserialize(payload, limits=Limits(max_message_bytes=65536))
+```
+
+```javascript
+import { deserialize } from "common-message";
+const message = deserialize(payload, {maxMessageBytes: 65536});
+```
+
+With limits, validate returns false for invalid or inadmissible records; use serialize/deserialize to distinguish InvalidMessageError (core), InvalidPayloadError (malformed or unrepresentable input) and ResourceLimitError (budget). Errors expose a stable code; ResourceLimitError also identifies the limit. These are SDK implementation policies, not new core requirements. Deserialization scans bytes, depth, token count and numeric token length before JSON parsing. Serialization bounds the input tree and a lower bound on output size, then checks the exact serialized text. Escaping can still allocate a bounded multiple of the budget. Object input already exists in memory; JS object key enumeration and library buffers may allocate independently. Hosts should cap reads, isolate untrusted processes and configure transport limits. This is not a hard heap or CPU guarantee. Runtime-native limits still apply. Never log exception causes or raw input indiscriminately.

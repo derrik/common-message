@@ -32,3 +32,5 @@ python -m unittest discover -s connectors/ecosystem/tests
 To enable JetStream integration tests, set COMMON_MESSAGE_TEST_NATS to the URL of a **disposable** JetStream server (tests create and delete a randomly named stream). CI starts a local disposable server. The IRC and Signal tests use local protocol test doubles, not real service accounts.
 
 No generic connector runtime, routing service, automatic retry, or deployment agent is implemented. The notification example composes the same independent interfaces.
+
+M4.1 adds defensive admission budgets and machine-readable error categories. See [SDK limits](../../sdk/README.md) and [connector error semantics](../SPECIFICATION.md#51-error-categories-and-admission-limits). Recovery and observability remain host-owned.

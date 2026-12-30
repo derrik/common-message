@@ -6,7 +6,9 @@ import nats
 from nats.errors import TimeoutError as NatsTimeout
 from nats.js.api import AckPolicy
 
-from common_message import deserialize, serialize
+from common_message import deserialize, serialize, Limits, ResourceLimitError, InvalidPayloadError
+from common_message_connectors.errors import (ConfigurationError, ConnectorStateError, TransientError,
+                                              DeliveryUncertainError, InvalidDeliveryError)
 from common_message_connectors import Delivery, SourceCapabilities, SinkCapabilities
 
 
@@ -15,7 +17,7 @@ class _Connection:
 
     def __init__(self, servers, timeout, options):
         if timeout <= 0:
-            raise ValueError("timeout must be positive")
+            raise ConfigurationError("timeout must be positive")
         self.timeout = timeout
         self.closed = False
         self._loop = asyncio.new_event_loop()
@@ -38,7 +40,7 @@ class _Connection:
     def call(self, coro):
         if self.closed:
             coro.close()
-            raise ValueError("Connector is closed")
+            raise ConnectorStateError("Connector is closed")
         future = asyncio.run_coroutine_threadsafe(coro, self._loop)
         try:
             return future.result()
@@ -68,7 +70,7 @@ class _Connection:
 
     def __enter__(self):
         if self.closed:
-            raise ValueError("Connector is closed")
+            raise ConnectorStateError("Connector is closed")
         return self
 
     def __exit__(self, *_):
@@ -79,9 +81,10 @@ class NatsSink(_Connection):
     """Success means JetStream returned a PubAck, not end-user delivery."""
     capabilities = SinkCapabilities(lossless=True, durable_write=False)
 
-    def __init__(self, servers, *, stream, subject, timeout=5.0, **options):
+    def __init__(self, servers, *, stream, subject, timeout=5.0, limits=Limits(), **options):
+        self.limits = limits
         if not stream or not subject or "*" in subject or ">" in subject:
-            raise ValueError("A stream and concrete subject are required")
+            raise ConfigurationError("A stream and concrete subject are required")
         self.stream, self.subject = stream, subject
         super().__init__(servers, timeout, options)
 
@@ -92,9 +95,12 @@ class NatsSink(_Connection):
 
     def write(self, message):
         if self.closed:
-            raise ValueError("Connector is closed")
-        payload = serialize(message).encode("utf-8")
-        self.call(self._publish(payload))
+            raise ConnectorStateError("Connector is closed")
+        payload = serialize(message, limits=self.limits).encode("utf-8")
+        try:
+            self.call(self._publish(payload))
+        except Exception as exc:
+            raise DeliveryUncertainError("JetStream publication failed") from exc
 
 
 class _Settlement:
@@ -102,30 +108,47 @@ class _Settlement:
         self.source, self.msg = source, msg
         self.used = False
 
-    def _settle(self, success):
+    def _settle(self, action):
         if self.used or self.source.closed:
-            raise ValueError("Settlement unavailable")
+            raise ConnectorStateError("Settlement unavailable")
         self.used = True
         try:
-            self.source.call(self._send(success))
-        except BaseException:
+            self.source.call(self._send(action))
+        except BaseException as exc:
             self.source.failed = True
+            if isinstance(exc, Exception):
+                raise DeliveryUncertainError("JetStream settlement failed") from exc
             raise
         finally:
             self.source.outstanding = False
 
-    async def _send(self, success):
-        if success:
+    async def _send(self, action):
+        if action == "ack":
             await self.msg.ack_sync(timeout=self.source.timeout)
+        elif action == "reject":
+            await self.msg.term()
+            await self.source._nc.flush(timeout=self.source.timeout)
         else:
             await self.msg.nak(delay=self.source.nak_delay)
             await self.source._nc.flush(timeout=self.source.timeout)
 
     def ack(self):
-        self._settle(True)
+        self._settle("ack")
 
     def nack(self):
-        self._settle(False)
+        self._settle("nack")
+
+
+class _RejectedSettlement:
+    """No success ack is exposed for an invalid record."""
+    def __init__(self, handle):
+        self._handle = handle
+
+    def reject(self):
+        self._handle._settle("reject")
+
+    def nack(self):
+        self._handle.nack()
 
 
 class NatsSource(_Connection):
@@ -133,9 +156,11 @@ class NatsSource(_Connection):
     capabilities = SourceCapabilities(live=True, settlement=True, lossless=True)
 
     def __init__(self, servers, *, stream, consumer, timeout=5.0,
-                 nak_delay=5.0, **options):
+                 nak_delay=5.0, limits=Limits(), recover_invalid=False, **options):
+        self.limits = limits
+        self.recover_invalid = recover_invalid
         if not stream or not consumer or nak_delay <= 0:
-            raise ValueError("stream, consumer and positive nak_delay required")
+            raise ConfigurationError("stream, consumer and positive nak_delay required")
         self.nak_delay = nak_delay
         self.outstanding = False
         self.failed = False
@@ -151,7 +176,7 @@ class NatsSource(_Connection):
         config = info.config
         if (config.ack_policy != AckPolicy.EXPLICIT or config.deliver_subject
                 or config.durable_name != consumer or config.max_ack_pending != 1):
-            raise ValueError("Use a durable pull consumer with explicit ack and max_ack_pending=1")
+            raise ConfigurationError("Use a durable pull consumer with explicit ack and max_ack_pending=1")
         self._sub = await self.js.pull_subscribe_bind(consumer=consumer, stream=stream)
 
     async def _fetch(self):
@@ -167,14 +192,32 @@ class NatsSource(_Connection):
 
     def read(self):
         if self.closed or self.failed:
-            raise ValueError("Source is closed or failed")
+            raise ConnectorStateError("Source is closed or failed")
         if self.outstanding:
-            raise ValueError("Settle the outstanding delivery before reading")
+            raise ConnectorStateError("Settle the outstanding delivery before reading")
         try:
             msg = self.call(self._fetch())
-            message = deserialize(msg.data.decode("utf-8", errors="strict"))
+        except BaseException as exc:
+            self.failed = True
+            if isinstance(exc, Exception):
+                raise TransientError("JetStream read failed") from exc
+            raise
+        try:
+            if len(msg.data) > self.limits.max_message_bytes:
+                raise ResourceLimitError("max_message_bytes")
+            message = deserialize(msg.data.decode("utf-8", errors="strict"), limits=self.limits)
+        except ValueError as exc:
+            reason = exc if hasattr(exc, "code") else InvalidPayloadError("Invalid UTF-8 payload")
+            self.outstanding = self.recover_invalid
+            self.failed = not self.recover_invalid
+            handle = _RejectedSettlement(_Settlement(self, msg)) if self.recover_invalid else None
+            metadata = msg.metadata
+            location = f"stream={metadata.stream}, sequence={metadata.sequence.stream}"
+            payload = msg.data if len(msg.data) <= self.limits.max_message_bytes else None
+            raise InvalidDeliveryError(reason, location=location, payload_size=len(msg.data),
+                                       payload=payload, settlement=handle) from exc
         except BaseException:
-            self.failed = True  # Never ack an invalid or uncertain delivery.
+            self.failed = True
             raise
         self.outstanding = True
         return Delivery(message, _Settlement(self, msg))

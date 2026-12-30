@@ -9,7 +9,7 @@ python -m pip install ./sdk/python
 ```python
 from common_message import create, validate, serialize, deserialize, validate_conventions
 
-msg = create(source="anvil", body="Build completed.",
+msg = create(source="software-building-system", body="Build completed.",
              attributes={"message.urgency": "normal"})
 assert validate(msg)
 assert validate_conventions(msg) == []

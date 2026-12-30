@@ -16,7 +16,7 @@ Install the built package in another local project using its filesystem path (np
 import { create, validate, serialize, deserialize, validateConventions } from "common-message";
 
 const msg = create({
-    source: "anvil",
+    source: "software-building-system",
     body: "Build completed.",
     attributes: { "message.urgency": "normal" }
 });

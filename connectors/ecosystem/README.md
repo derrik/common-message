@@ -21,7 +21,7 @@ The SDK and contract library remain dependency-free except for the contract libr
 - [NATS binding](../nats/README.md)
 - [IRC sink](../irc/README.md)
 - [Signal sink](../signal/README.md)
-- [Weaver deployment example](weaver/README.md)
+- [Notification deployment example](notifications/README.md)
 
 Run local tests without real Signal credentials or public IRC:
 
@@ -31,4 +31,4 @@ python -m unittest discover -s connectors/ecosystem/tests
 
 To enable JetStream integration tests, set COMMON_MESSAGE_TEST_NATS to the URL of a **disposable** JetStream server (tests create and delete a randomly named stream). CI starts a local disposable server. The IRC and Signal tests use local protocol test doubles, not real service accounts.
 
-No generic connector runtime, routing service, automatic retry, or deployment agent is implemented. The Weaver example composes the same independent interfaces.
+No generic connector runtime, routing service, automatic retry, or deployment agent is implemented. The notification example composes the same independent interfaces.

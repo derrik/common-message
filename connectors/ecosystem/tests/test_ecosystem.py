@@ -47,7 +47,7 @@ class SignalTests(unittest.TestCase):
                 pass
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         server.result_type = "SUCCESS"
-        message = create(source="anvil", body="Build complete", attributes={
+        message = create(source="software-building-system", body="Build complete", attributes={
             "message.title": "Ready", "recipient": "untrusted"})
         with serving(server) as port, SignalSink(
             host="127.0.0.1", port=port, account="test-account", recipient="configured-recipient",
@@ -57,7 +57,7 @@ class SignalTests(unittest.TestCase):
             self.assertEqual(received[0][0], "/api/v1/rpc")
             self.assertEqual(received[0][1]["params"], {
                 "account": "test-account", "recipient": ["configured-recipient"],
-                "message": "[anvil]\nReady\nBuild complete",
+                "message": "[software-building-system]\nReady\nBuild complete",
             })
             server.result_type = "NETWORK_FAILURE"
             with self.assertRaises(OSError):
@@ -98,14 +98,14 @@ class IrcTests(unittest.TestCase):
             "127.0.0.1", port=port, channel="#test", nick="cm_test", tls=False, timeout=3,
         ) as sink:
             self.assertFalse(sink.capabilities.lossless)
-            message = create(source="anvil", body="done\r\nPRIVMSG #other :no")
+            message = create(source="software-building-system", body="done\r\nPRIVMSG #other :no")
             sink.write(message)
             with self.assertRaises(ValueError):
                 sink.write(create(source="test", body="é" * 500))
             with self.assertRaises(ValueError):
                 sink.write({"body": "invalid"})
         self.assertEqual([line for line in received if line.startswith("PRIVMSG")],
-                         ["PRIVMSG #test :[anvil] done PRIVMSG #other :no"])
+                         ["PRIVMSG #test :[software-building-system] done PRIVMSG #other :no"])
         with self.assertRaises(ValueError):
             sink.write(message)
         with self.assertRaises(ValueError):
@@ -143,7 +143,7 @@ class NatsTests(unittest.TestCase):
         asyncio.run(clean())
 
     def test_fanout_and_settlement(self):
-        m = create(source="anvil", body="Hello 😀", attributes={"future.key": [None, {"x": 42}]})
+        m = create(source="software-building-system", body="Hello 😀", attributes={"future.key": [None, {"x": 42}]})
         with NatsSink(self.url, stream=self.stream, subject=self.subject) as sink:
             sink.write(m)
             with self.assertRaises(ValueError):

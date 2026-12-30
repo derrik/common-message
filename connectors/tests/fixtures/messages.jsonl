@@ -1,5 +1,5 @@
-{"id":"connector-1","ts":1798520400000,"source":"example/lisa","body":"Hello\nworld 😀"}
-{"id":"connector-2","ts":1798520400001,"source":"example/anvil","attributes":{"vendor.future":{"nested":[null,true,42,0.1,{"__proto__":"literal","constructor":null}]},"message.urgency":"banana"}}
-{"id":"connector-3","ts":1798520400002,"source":"example/model-catalog","body":"","attributes":{"message.title":"Download complete"}}
+{"id":"connector-1","ts":1798520400000,"source":"example/ai-assistant","body":"Hello\nworld 😀"}
+{"id":"connector-2","ts":1798520400001,"source":"example/software-building-system","attributes":{"vendor.future":{"nested":[null,true,42,0.1,{"__proto__":"literal","constructor":null}]},"message.urgency":"banana"}}
+{"id":"connector-3","ts":1798520400002,"source":"example/model-registry","body":"","attributes":{"message.title":"Download complete"}}
 {"id":"connector-4","ts":-1,"source":"example/import","body":"Historical message","attributes":{}}
-{"id":"connector-1","ts":1798520400000,"source":"example/lisa","body":"Hello\nworld 😀"}
+{"id":"connector-1","ts":1798520400000,"source":"example/ai-assistant","body":"Hello\nworld 😀"}

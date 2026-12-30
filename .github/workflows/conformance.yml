@@ -35,3 +35,22 @@ jobs:
         run: python sdk/tests/check_cross_language.py
       - name: Test connector contracts and JSONL demonstration
         run: PYTHONPATH=sdk/python/src:connectors/python/src python -m unittest discover -s connectors/python/tests
+      - name: Install independent ecosystem packages
+        run: python -m pip install ./sdk/python ./connectors/python ./connectors/nats ./connectors/irc ./connectors/signal
+      - name: Start disposable JetStream server
+        run: |
+          docker run -d --name cm-test-nats -p 127.0.0.1:4222:4222 -p 127.0.0.1:8222:8222 nats:2.11-alpine -js -m 8222
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8222/healthz >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs cm-test-nats
+          exit 1
+      - name: Test ecosystem connectors
+        timeout-minutes: 5
+        env:
+          COMMON_MESSAGE_TEST_NATS: nats://127.0.0.1:4222
+        run: python -m unittest discover -s connectors/ecosystem/tests -v
+      - name: Stop disposable JetStream server
+        if: always()
+        run: docker rm -f cm-test-nats || true
